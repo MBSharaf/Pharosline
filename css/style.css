@@ -715,7 +715,7 @@ html, body { overflow-x: clip; }
 @media (max-width: 1024px) { .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) { .pgrid { grid-template-columns: 1fr; gap: 34px; } .pricing__deal { transform: none; box-shadow: 6px 6px 0 var(--paper); } .pricing__deal-big { white-space: normal; font-size: clamp(40px, 13vw, 64px); } }
 
-/* ---------------- Arabic page (ar.html) ---------------- */
+/* ---------------- Arabic page (index.html, the main page) ---------------- */
 :root[lang="ar"] { --f-display: "Cairo", "Segoe UI", sans-serif; --f-body: "Cairo", "Segoe UI", sans-serif; }
 :root[lang="ar"] *:not(.nav__word):not(.foot__word):not(.hero__type *):not(.show__name) { letter-spacing: 0 !important; }
 :root[lang="ar"] .hero__type, :root[lang="ar"] .loader__count, :root[lang="ar"] .show__name { font-family: "Big Shoulders Display", Impact, sans-serif; }

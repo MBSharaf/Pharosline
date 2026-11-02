@@ -1,0 +1,45 @@
+REEL 02 — IMAGE PROMPTS (Google Flow · start frames · 9:16)
+References: REF-1 = my character photo (every scene with the presenter) · REF-2 = Pharosline logo icon-512.png (S06 only)
+Workflow: paste MASTER IMAGE PROMPT, then the scene prompt. Generate 9:16.
+
+====================================================
+MASTER IMAGE PROMPT  (paste before every scene)
+====================================================
+Vertical 9:16 frame (1080x1920) for a premium Instagram/Facebook Reel ad by PHAROSLINE, an Egyptian website design studio.
+CHARACTER (when the scene includes the presenter): use the attached reference photo as his exact identity. Same face, same light-brown skin tone, same very short black curly hair with a low fade, same round dark-grey translucent acetate glasses, same warm friendly smile, same plain white crew-neck t-shirt. Keep facial features, proportions and age 100% identical to the reference. Do not beautify, age, slim, restyle or change his hair, glasses or clothes. No beard change, no hat, no jewelry, no extra people.
+LOOK: dark cinematic studio. Near-black warm background (#121110) with subtle charcoal grain, soft amber glow (#DD9933) behind and below like a lighthouse lamp. Floating 3D UI panels in a dark video-editing-software style: thin 1px cream (#F2ECDF) outlines, 14px rounded corners, tiny monospace labels, amber highlights with soft bloom, hard offset shadows, faint halftone dot texture, small strips of amber tape on some panels.
+PALETTE (strict): ink #141414, night #121110, amber #DD9933, cream #F2ECDF, dust grey #8C877C. No blue, no purple, no green.
+TEXT: render ONLY the exact English words or numbers written in quotes in the scene prompt, spelled exactly. All other text areas are blank bars or soft placeholder lines. Never render Arabic letters.
+CAMERA: 35–50mm lens look, shallow depth of field, presenter's face tack-sharp, photoreal skin texture, cinematic contrast, UI elements on separate depth layers. Keep the lower-middle area (60–75% of frame height) fairly clean for captions added later.
+AVOID: distorted hands, extra fingers, warped glasses, misspelled text, random logos, watermarks, blue light, clutter.
+
+
+====================================================
+S01 — HYBRID — HOOK (0:00–0:07)
+====================================================
+Medium close-up of the presenter, slightly left of center, holding up three fingers of his right hand at shoulder height, serious-but-friendly "listen to me" expression, mouth closed. On his right, three stacked dark UI cards at different depths, each with a cream padlock icon on the left, a big bold number "01", "02", "03", and a blank placeholder bar where a title would be. Under the cards, a thin progress bar with the small monospace label "UNLOCKED 0/3". Amber glow behind the cards, night background, amber rim light on his face.
+
+====================================================
+S02 — GRAPHIC — 01 MOBILE (0:07–0:14)
+====================================================
+No people. Close-up of card "01" in 3D perspective, its padlock open and floating off to the side. Rising out of the card, a modern smartphone in a slight tilt with a solid flat dark grey (#1E1C1A) blank screen, evenly lit (will be replaced in editing). Next to the phone, a small dimmed laptop outline in the background to show "phone first". Small cream chip reading "MOBILE FIRST" with an amber dot. Thin amber light edges, halftone texture, night background.
+
+====================================================
+S03 — GRAPHIC — 02 SPEED (0:14–0:21)
+====================================================
+No people. Dark editing-software style panel, card "02" at the top. Center: a large browser-loading panel split into two rows. Top row tagged "BEFORE" shows a short red-amber loading bar stuck at 20% with a small spinning loader. Bottom row tagged "AFTER" shows an empty bar track. On the right, a semicircular speed gauge with its needle in the low zone. Monospace timecode "00:00:03:12" in a corner. Amber and cream on night background, halftone texture.
+
+====================================================
+S04 — HYBRID — 03 SUPPORT (0:21–0:28)
+====================================================
+Medium close-up of the presenter, centered-right, leaning slightly toward the camera with a sincere, slightly concerned expression, one hand open at chest height, mouth closed. On his left, card "03" floating with its padlock still closed, and above it a large glowing cream question mark made of thin outline strokes. Behind the card a faint grey silhouette of a door slightly open (someone who left). Night background, soft amber glow.
+
+====================================================
+S05 — HYBRID — SOLUTION (0:28–0:35)
+====================================================
+Medium shot of the presenter, slightly left of center, relaxed confident smile, arms loosely crossed, mouth closed. On his right, the three cards "01", "02", "03" lined up vertically, each padlock open and each card outlined in amber with a small amber checkmark. Under them the progress bar reads "UNLOCKED 3/3", fully amber. In front, overlapping the lower card, a bigger amber-bordered card with amber tape reading "6 MONTHS SUPPORT" with a small shield icon. Night background, warm amber backlight.
+
+====================================================
+S06 — HYBRID — CTA (0:35–0:42)  · attach REF-2 logo
+====================================================
+Medium close-up of the presenter, centered-left, friendly inviting smile, right hand gesturing open toward three small package cards floating on his right in a vertical stack: "LANDING 4,000 EGP", "BUSINESS 7,000 EGP" (this middle card highlighted in amber with a tiny tag "POPULAR"), "STORE 16,000 EGP". Above the cards, the Pharosline logo mark from the second reference (black P with an amber square) on a small cream tile. At the bottom of the frame a rounded amber button shape with no text. Night background, soft lighthouse beam behind.
