@@ -1,5 +1,6 @@
 import { initHero } from './hero3d.js';
 import { t } from './i18n.js';
+import { track as trackPixel } from './pixel.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -63,6 +64,11 @@ $$('[data-lang-link]').forEach(a => a.addEventListener('click', () => {
   const here = $$('main section[id]').filter(s => s.offsetTop <= y).pop();
   a.href = a.getAttribute('href').split('#')[0] + (here ? '#' + here.id : '');
 }));
+
+// Meta Pixel: a click on any WhatsApp link counts as Contact
+document.addEventListener('click', e => {
+  if (/** @type {HTMLElement} */ (e.target).closest('a[href*="wa.me"]')) trackPixel('Contact');
+});
 
 /* ------------------------------------------------------------------
    Cursor + magnetic
@@ -377,7 +383,7 @@ addEventListener('keydown', e => {
   // pricing cards, FAQ answers and the two forms sit under the floating buttons on small screens
   const covered = new Set();
   const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? covered.add(e.target) : covered.delete(e.target)); onGrid = covered.size > 0; apply(); }, { rootMargin: '-15% 0px -15% 0px' });
-  [$('[data-pgrid]'), $('[data-faq-list]'), $('[data-review-form]'), $('[data-reviews-grid]'), $('[data-inquiry]')].forEach(el => el && io.observe(el));
+  [$('#pricing'), $('[data-faq-list]'), $('[data-review-form]'), $('[data-reviews-grid]'), $('[data-inquiry]')].forEach(el => el && io.observe(el));
   phone.addEventListener?.('change', apply);
 }
 

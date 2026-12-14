@@ -1,46 +1,70 @@
 // @ts-check
-// Contact form: technical consultation or a website package (from pricing data),
-// validation, and background submit to the Google Form (see api.js / form.config.js).
-import { WEBSITES, formatPrice } from './pricing.data.js';
+// Contact form: pick a service (websites, apps, ERP, AI), then a technical consultation or one of its packages
+// (from pricing data), validation, and background submit to the Google Form (see api.js / form.config.js).
+import { SERVICES, CURRENCY, formatPrice, serviceOf } from './pricing.data.js';
 import { submitInquiry } from './api.js';
 import { toast } from './toast.js';
 import { t } from './i18n.js';
+import { track } from './pixel.js';
 
 const gsap = /** @type {any} */ (window).gsap;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const form = /** @type {HTMLFormElement} */ (document.querySelector('[data-inquiry]'));
+const svcList = /** @type {HTMLElement} */ (form.querySelector('[data-svclist]'));
 const pkgList = /** @type {HTMLElement} */ (form.querySelector('[data-pkglist]'));
 const err = /** @type {HTMLElement} */ (form.querySelector('.inquiry__error'));
 const submitLabel = t('SEND MY REQUEST', 'أرسل الطلب');
 
-pkgList.innerHTML = `
+svcList.innerHTML = SERVICES.map((s, i) => `
+  <label><input type="radio" name="service" value="${s.id}"${i === 0 ? ' checked' : ''}><span>${t(s.label, s.labelAr)}</span></label>`).join('');
+
+/** The package options of one service. @param {string} serviceId */
+function renderPackages(serviceId) {
+  const s = SERVICES.find(x => x.id === serviceId) || SERVICES[0];
+  pkgList.innerHTML = `
   <label><input type="radio" name="package" value="consult">
     <span class="inquiry__pkg inquiry__pkg--consult"><b>${t('Technical consultation', 'استشارة فنية')}</b><small>${t('not sure yet', 'لم أحدد الباقة بعد')}</small>
-    <em>${t('We recommend the right package', 'نرشّح لك الباقة الأنسب')}</em></span></label>` + WEBSITES.packages.map(p => `
+    <em>${t('We recommend the right package', 'نرشّح لك الباقة الأنسب')}</em></span></label>` + s.packages.map(p => `
   <label><input type="radio" name="package" value="${p.id}">
     <span class="inquiry__pkg"><b>${t(p.name, p.nameAr)}</b><small>${t('per project', 'للمشروع الواحد')}</small>
-    <em>${formatPrice(p.after)} <s>${formatPrice(p.before)}</s></em></span></label>`).join('');
+    <em>${p.from ? t('from ', 'يبدأ من ') : ''}${formatPrice(p.after)}${p.before ? ` <s>${formatPrice(p.before)}</s>` : ''}</em></span></label>`).join('');
+}
+renderPackages(SERVICES[0].id);
 
-form.addEventListener('change', e => {
-  if (/** @type {HTMLInputElement} */ (e.target).name === 'package') form.querySelector('.inquiry__pkgs')?.classList.remove('is-invalid');
-});
-
-// "Request this package" / "Book a consultation" buttons pre-select their option here
-document.addEventListener('click', e => {
-  const btn = /** @type {HTMLElement | null} */ ((/** @type {HTMLElement} */ (e.target)).closest('[data-request]'));
-  if (!btn) return;
-  const p = /** @type {HTMLInputElement | null} */ (pkgList.querySelector(`input[value="${btn.dataset.package}"]`));
+/** Select a service (and optionally a package) in the form. @param {string} serviceId @param {string} [packageId] */
+function choose(serviceId, packageId) {
+  const s = /** @type {HTMLInputElement | null} */ (svcList.querySelector(`input[value="${serviceId}"]`));
+  if (!s) return;
+  if (!s.checked) { s.checked = true; renderPackages(serviceId); }
+  form.querySelector('.inquiry__svcs')?.classList.remove('is-invalid');
+  const p = packageId ? /** @type {HTMLInputElement | null} */ (pkgList.querySelector(`input[value="${packageId}"]`)) : null;
   if (!p) return;
   p.checked = true;
   form.querySelector('.inquiry__pkgs')?.classList.remove('is-invalid');
   if (!reduced) gsap.fromTo(p.nextElementSibling, { scale: .94 }, { scale: 1, duration: .6, ease: 'elastic.out(1,.5)', delay: 1.1 });
+}
+
+form.addEventListener('change', e => {
+  const el = /** @type {HTMLInputElement} */ (e.target);
+  if (el.name === 'service') { renderPackages(el.value); form.querySelector('.inquiry__svcs')?.classList.remove('is-invalid'); }
+  if (el.name === 'package') form.querySelector('.inquiry__pkgs')?.classList.remove('is-invalid');
+});
+
+// "Request this package" / "Book a consultation" buttons pre-select their service and option here
+document.addEventListener('click', e => {
+  const btn = /** @type {HTMLElement | null} */ ((/** @type {HTMLElement} */ (e.target)).closest('[data-request]'));
+  if (!btn) return;
+  const pkg = btn.dataset.package || '';
+  const current = /** @type {HTMLInputElement | null} */ (svcList.querySelector('input:checked'))?.value || 'websites';
+  // a general "book a consultation" button keeps whatever service is already chosen
+  choose(btn.dataset.service || serviceOf(pkg)?.id || current, pkg);
 });
 
 form.addEventListener('submit', async e => {
   e.preventDefault();
   const fd = new FormData(form);
   const get = (/** @type {string} */ k) => String(fd.get(k) || '').trim();
-  const data = { serviceId: 'websites', packageId: get('package'), name: get('name'), phone: get('phone').replace(/[\s-]/g, ''), email: get('email'), brand: get('brand'), idea: get('idea') };
+  const data = { serviceId: get('service') || 'websites', packageId: get('package'), name: get('name'), phone: get('phone').replace(/[\s-]/g, ''), email: get('email'), brand: get('brand'), idea: get('idea') };
 
   form.querySelectorAll('.is-invalid').forEach(x => x.classList.remove('is-invalid'));
   const bad = (/** @type {string} */ name) => form.querySelector(`[name=${name}]`)?.closest('.field')?.classList.add('is-invalid');
@@ -58,6 +82,8 @@ form.addEventListener('submit', async e => {
   btn.disabled = true; label.textContent = t('SENDING…', 'جارٍ الإرسال…');
   try {
     await submitInquiry(data);
+    const pkg = serviceOf(data.packageId)?.packages.find(p => p.id === data.packageId);
+    track('Lead', { content_category: data.serviceId, content_name: data.packageId, ...(pkg ? { value: pkg.after, currency: CURRENCY } : {}) });
     const chosen = /** @type {HTMLElement | null} */ (form.querySelector('input[name=package]:checked + .inquiry__pkg b'))?.textContent || '';
     toast({ title: t('Request sent', 'تم إرسال طلبك'), text: t(`We received your ${chosen ? chosen + ' ' : ''}request and will contact you on WhatsApp shortly.`, `استلمنا طلبك${chosen ? ' («' + chosen + '»)' : ''} وسيتواصل معك فريقنا عبر واتساب قريبًا.`) });
     const done = /** @type {HTMLElement} */ (document.querySelector('.inquiry__done'));

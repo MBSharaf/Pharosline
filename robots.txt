@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://mbsharaf.github.io/Pharosline/sitemap.xml
+Sitemap: https://pharosline.com/sitemap.xml

@@ -1,7 +1,8 @@
 // @ts-check
-// Website packages: discount banner + animated package cards. All numbers come from pricing.data.js.
+// Pricing: one tab per service. Websites = discount banner + animated package cards; the other services show
+// our price next to the Egyptian market range, plus the costs the client pays to others. All numbers come from pricing.data.js.
 // Also fills every [data-offer="pct|from|save"] on the page (offer band, pricing banner).
-import { WEBSITES, OFFER, discountPct, formatPrice } from './pricing.data.js';
+import { SERVICES, WEBSITES, OFFER, discountPct, formatPrice } from './pricing.data.js';
 import { t } from './i18n.js';
 
 const gsap = /** @type {any} */ (window).gsap;
@@ -44,6 +45,69 @@ grid.innerHTML = WEBSITES.packages.map(p => {
 const note = /** @type {HTMLElement} */ (root.querySelector('[data-pnote]'));
 note.hidden = !WEBSITES.note;
 note.textContent = t(WEBSITES.note || '', WEBSITES.noteAr);
+
+/* ---------- other services: market price, our price, client costs ---------- */
+const num = (/** @type {number} */ n) => n.toLocaleString('en-US');
+/** @param {import('./pricing.data.js').Market} m */
+const marketText = m => m.max ? t(`${num(m.min)} – ${num(m.max)} EGP`, `${num(m.min)} – ${num(m.max)} جنيه`)
+  : m.monthly ? t(`from ${num(m.min)} EGP a month`, `من ${num(m.min)} جنيه شهريًا`)
+  : t(`${num(m.min)}+ EGP`, `${num(m.min)} جنيه فأكثر`);
+/** @param {import('./pricing.data.js').Package} p */
+const marketGap = p => !p.market ? ''
+  : p.market.monthly ? t('Paid once — others charge this every month', 'تُدفع مرة واحدة — بينما يُحتسب في السوق شهريًا')
+  : p.market.min > p.after && !p.from ? t(`At least <b>${formatPrice(p.market.min - p.after)}</b> below the market`, `أقل من أدنى سعر في السوق بـ <b>${formatPrice(p.market.min - p.after)}</b>`) : '';
+
+const svcRoot = /** @type {HTMLElement} */ (root.querySelector('[data-psvc]'));
+svcRoot.innerHTML = SERVICES.filter(s => s.id !== 'websites').map(s => `
+  <div class="ppanel" id="ppanel-${s.id}" role="tabpanel" aria-labelledby="ptab-${s.id}" data-ppanel="${s.id}" hidden>
+    <div class="pgrid" data-count="${s.packages.length}">${s.packages.map(p => `
+      <article class="pcard pcard--svc${p.popular ? ' pcard--pop' : ''}">
+        ${p.popular ? `<span class="pcard__pop">${t('Most popular', 'الأكثر طلبًا')}</span>` : ''}
+        <h3 class="pcard__name">${t(p.name, p.nameAr)}</h3>
+        <p class="pcard__label">${t('Per project · paid once', 'للمشروع الواحد · تُدفع مرة واحدة')}</p>
+        ${p.market ? `<p class="pcard__market">${t('Market price:', 'أسعار السوق:')} <span>${marketText(p.market)}</span></p>` : ''}
+        <p class="pcard__after">${p.from ? `<small>${t('From', 'يبدأ من')}</small>` : ''}<span>${formatPrice(p.after)}</span></p>
+        ${marketGap(p) ? `<p class="pcard__save">${marketGap(p)}</p>` : ''}
+        <ul class="pcard__feat">${p.features.map((f, j) => `<li>${CHECK}<span>${t(f, p.featuresAr[j])}</span></li>`).join('')}</ul>
+        <a class="pcard__cta" href="#contact" data-request data-package="${p.id}" data-cursor="${t('Request', 'اطلب')}">
+          <span>${t('Request this package', 'اطلب هذه الباقة')}</span>${ARROW}</a>
+      </article>`).join('')}
+    </div>
+    ${s.costs ? `<aside class="pcosts">
+      <h3 class="pcosts__title">${t('Paid separately by the client', 'تكاليف يدفعها العميل بشكل منفصل')}</h3>
+      <p class="pcosts__lede">${t('These go to Apple, Google, Meta or the server provider — not to us — and are not included in our prices.', 'تُدفع هذه التكاليف لجهات مثل Apple وGoogle وMeta ومزوّد السيرفر، وليست لنا، ولا تدخل ضمن أسعارنا.')}</p>
+      <ul>${s.costs.map((c, j) => `<li>${t(c, s.costsAr?.[j])}</li>`).join('')}</ul>
+    </aside>` : ''}
+    ${s.note ? `<p class="pricing__note">${t(s.note, s.noteAr)}</p>` : ''}
+    ${s.id !== 'ai' ? `<p class="pricing__foot">${t('Market prices: what Egyptian software companies advertise for similar work (Nov 2026).', 'أسعار السوق: ما تعلنه شركات البرمجيات في مصر لأعمال مماثلة (نوفمبر 2026).')}</p>` : `<p class="pricing__foot">${t('Market price: what Egyptian companies advertise for a similar chatbot (Nov 2026).', 'أسعار السوق: ما تعلنه الشركات في مصر لخدمة شات بوت مماثلة (نوفمبر 2026).')}</p>`}
+  </div>`).join('');
+
+/* ---------- tabs ---------- */
+const tabs = /** @type {HTMLButtonElement[]} */ ([...root.querySelectorAll('[data-ptab]')]);
+const panels = /** @type {HTMLElement[]} */ ([...root.querySelectorAll('[data-ppanel]')]);
+/** Show one service's prices. @param {string} id @param {boolean} [focus] */
+export function showService(id, focus = false) {
+  tabs.forEach(b => {
+    const on = b.dataset.ptab === id;
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+    if (on && focus) b.focus();
+  });
+  panels.forEach(p => { p.hidden = p.dataset.ppanel !== id; });
+  const shown = panels.find(p => !p.hidden);
+  if (!reduced && shown && id !== 'websites') gsap.fromTo(shown.querySelectorAll('.pcard, .pcosts'), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .5, stagger: .06, ease: 'power3.out', clearProps: 'opacity,transform' });
+  window.ScrollTrigger?.refresh();
+}
+tabs.forEach((b, i) => {
+  b.addEventListener('click', () => showService(/** @type {string} */ (b.dataset.ptab)));
+  b.addEventListener('keydown', e => {
+    const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const dir = document.documentElement.dir === 'rtl' ? -step : step;
+    showService(/** @type {string} */ (tabs[(i + dir + tabs.length) % tabs.length].dataset.ptab), true);
+  });
+});
 
 /* ---------- motion ---------- */
 if (!reduced) {

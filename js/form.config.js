@@ -11,8 +11,10 @@ export const FORM = {
   publicUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdx2oUiGl9zZskPci2pgTPkbZuhh4hpT2oxgRIxU38CeuQSuQ/viewform',
   responseUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdx2oUiGl9zZskPci2pgTPkbZuhh4hpT2oxgRIxU38CeuQSuQ/formResponse',
 
-  /** Form page index of each service's package section (page 0 = details, 6 = idea) */
-  pages: { social: 1, youtube: 2, websites: 3, documents: 4, ads: 5, last: 6 },
+  /** Form page index of each service's package section (page 0 = details, 6 = idea).
+   *  Nov 2026: the old Social Media / YouTube / PDF sections were renamed and reused for apps / ERP / AI,
+   *  so the sheet kept its columns (G = apps, H = ERP, J = AI). Page 5 (old Ads) is unused. */
+  pages: { apps: 1, erp: 2, websites: 3, ai: 4, last: 6 },
   sheetUrl: 'https://docs.google.com/spreadsheets/d/1z1aotD1XR1kixlb9M6TVjEoRQZO7lWWVp9ws_d7HHFo/edit',
 
   /** entry.<id> parameters (read from the live form) */
@@ -24,16 +26,15 @@ export const FORM = {
     service: '168417191',
     idea: '1451856679',
     package: {
-      social: '1006983919',
-      youtube: '1557854988',
+      apps: '1006983919',
+      erp: '1557854988',
       websites: '1773358324',
-      documents: '588310269',
-      ads: '617903440',
+      ai: '588310269',
     },
   },
 
-  /** Service choice text in the form, keyed by pricing.data service id (the site sells websites only now) */
-  serviceChoice: { websites: 'Websites' },
+  /** Service choice text in the form, keyed by pricing.data service id */
+  serviceChoice: { websites: 'Websites', apps: 'Mobile apps', erp: 'ERP systems', ai: 'AI automation' },
 
   /** Package choice text in the form — must match the Google Form options exactly (always English). */
   packageChoice: {
@@ -42,6 +43,24 @@ export const FORM = {
       landing: 'Landing Page - 4,000 EGP (was 5,000)',
       business: 'Business Website (5 pages) - 7,000 EGP (was 9,000)',
       ecommerce: 'E-commerce Store - 16,000 EGP (was 20,000)',
+    },
+    apps: {
+      consult: 'Technical consultation (not sure yet)',
+      'app-starter': 'Starter App - 18,000 EGP',
+      'app-business': 'Business App - 40,000 EGP',
+      'app-store': 'E-commerce / Delivery App - 80,000 EGP',
+    },
+    erp: {
+      consult: 'Technical consultation (not sure yet)',
+      'erp-module': 'Single-module System - 12,000 EGP',
+      'erp-full': 'Integrated ERP - 35,000 EGP',
+      'erp-advanced': 'Advanced ERP - from 80,000 EGP',
+    },
+    ai: {
+      consult: 'Technical consultation (not sure yet)',
+      'ai-chatbot': 'AI WhatsApp Chatbot - 5,000 EGP',
+      'ai-workflow': 'Workflow Automation - 8,000 EGP',
+      'ai-agent': 'Integrated AI Agent - 18,000 EGP',
     },
   },
 
