@@ -10,10 +10,16 @@ const { gsap, ScrollTrigger } = window;
 gsap.registerPlugin(ScrollTrigger);
 
 /* ------------------------------------------------------------------
-   Content — only Pharosline's real websites. "View screens" opens these.
+   Content — only Pharosline's real projects. "View screens" opens these.
 ------------------------------------------------------------------ */
 const shot = (src, en, ar) => ({ type: 'image', src: `assets/work/${src}.jpg`, alt: t(en, ar) });
 const GALLERIES = {
+  denttag: { title: 'Denttag', cat: t('Custom system · ERP for dental labs', 'نظام مخصص · ERP لمعامل الأسنان'),
+    desc: t('Production stages, a dentist portal, inventory, invoices and accounts in one cloud system.', 'مراحل الإنتاج، وبوابة الطبيب، والمخزون، والفواتير، والحسابات في نظام سحابي واحد.'),
+    gallery: [shot('denttag-home', 'Home page', 'الصفحة الرئيسية'), shot('denttag-board', 'Production board', 'لوحة الإنتاج'),
+      shot('denttag-features', 'What the system covers', 'ما يغطيه النظام'), shot('denttag-doctor', 'Dentist portal', 'بوابة الطبيب'),
+      shot('denttag-erp', 'Accounts and inventory', 'الحسابات والمخزون'),
+      shot('denttag-mobile', 'On a phone', 'على الهاتف المحمول'), shot('denttag-mobile-doctor', 'Dentist portal on a phone', 'بوابة الطبيب على الهاتف')] },
   idt: { title: 'IDT', cat: t('Website · Dental technology', 'موقع · تكنولوجيا الأسنان'),
     desc: t('Interactive 3D machines, a product catalog and inquiry forms.', 'نماذج ثلاثية الأبعاد تفاعلية للأجهزة، وكتالوج منتجات، ونماذج استفسار.'),
     gallery: [shot('idt-home', 'Home page', 'الصفحة الرئيسية'), shot('idt-workflow', 'The 4-step lab story', 'مراحل عمل المعمل الأربع'),
@@ -126,6 +132,7 @@ function intro() {
       const target = location.hash.length > 1 && $(location.hash);
       if (target) lenis ? lenis.scrollTo(target, { immediate: true }) : target.scrollIntoView();
     }, 2.6);
+  tl.eventCallback('onComplete', () => document.dispatchEvent(new Event('intro:done')));
   if (reduced) tl.progress(1);
 }
 const kick = () => (document.fonts?.ready || Promise.resolve()).then(intro);
@@ -213,6 +220,49 @@ mmShow.add({ desk: '(min-width: 1025px)', small: '(max-width: 1024px)', reduce: 
   const mini = $('.show-mini__frame');
   if (mini && !reduce) gsap.fromTo(mini, { rotateX: 24, rotateY: 18, y: 60 }, { rotateX: 4, rotateY: -6, y: 0, ease: 'none', scrollTrigger: { trigger: '.show-mini', start: 'top bottom', end: 'center center', scrub: 1 } });
 });
+
+/* ------------------------------------------------------------------
+   Solutions — scattered pieces of work lock into one system
+------------------------------------------------------------------ */
+if (!reduced) {
+  const from = [[-70, -90, -16], [60, -120, 12], [110, -30, 20], [-110, 60, 14], [20, 130, -12], [90, 110, 9]];
+  const tl = gsap.timeline({ scrollTrigger: { trigger: '[data-sysbox]', start: 'top 92%', end: 'center 52%', scrub: 1 } });
+  $$('.mod').forEach((m, i) => tl.fromTo(m, { x: from[i][0], y: from[i][1], rotate: from[i][2], scale: .86 }, { x: 0, y: 0, rotate: 0, scale: 1, ease: 'power2.inOut', duration: .7 }, i * .06));
+  tl.fromTo('.sysbox__bar', { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: .25 }, .8).fromTo('[data-sysbox]', { '--lock': 0 }, { '--lock': 1, duration: .3 }, .75);
+}
+
+/* ------------------------------------------------------------------
+   AI automation — the 3D workflow (loaded only when it is close)
+------------------------------------------------------------------ */
+{
+  const flow = $('[data-flow]'), canvas = $('.flow__gl', flow), pin = $('.flow__pin', flow);
+  const steps = $$('.flow__steps > li', flow), dots = $$('.flow__dots i', flow);
+  let scene = null, progress = 0, seen = false;
+  const show = p => {
+    const n = Math.min(steps.length - 1, Math.floor(p * steps.length));
+    steps.forEach((s, i) => { s.classList.toggle('is-on', i === n); s.classList.toggle('is-past', i < n); });
+    dots.forEach((d, i) => d.classList.toggle('is-on', i <= n));
+  };
+  if (!reduced) {
+    flow.classList.add('is-live');
+    ScrollTrigger.create({ trigger: $('.flow__track', flow), start: 'top top', end: 'bottom bottom', onUpdate: s => { progress = s.progress; scene?.setProgress(progress); show(progress); } });
+  }
+  const near = new IntersectionObserver(async ([e]) => {
+    if (!e.isIntersecting) return;
+    near.disconnect();
+    try {
+      await document.fonts?.ready; // the screens in the scene are drawn with the page fonts
+      scene = (await import('./flow3d.js')).initFlow(canvas);
+      scene.setProgress(progress);
+      reduced ? scene.still() : scene.play(seen);
+    } catch (err) { console.warn('3D workflow unavailable', err); flow.classList.add('no-gl'); }
+  }, { rootMargin: '1200px 0px' });
+  near.observe(pin);
+  if (!reduced) new IntersectionObserver(([e]) => { seen = e.isIntersecting; scene?.play(seen); }).observe(pin);
+}
+
+// links that open one service's prices
+$$('[data-open-service]').forEach(a => a.addEventListener('click', () => import('./pricing.js').then(m => m.showService(a.dataset.openService))));
 
 /* ------------------------------------------------------------------
    Any website you need — cards deal in
@@ -402,5 +452,5 @@ addEventListener('keydown', e => {
     const r = mark.getBoundingClientRect(), s = r.width / 1932; // logo artboard units
     Object.assign(fix.style, { left: `${r.left + 1133 * s}px`, top: `${r.top + 1245 * s}px`, width: `${449 * s}px`, height: `${308 * s}px` });
   };
-  if (fix && mark) { place(); addEventListener('resize', place); document.fonts?.ready.then(place); setTimeout(place, 3500); }
+  if (fix && mark) { place(); addEventListener('resize', place); document.fonts?.ready.then(place); document.addEventListener('intro:done', place); }
 }

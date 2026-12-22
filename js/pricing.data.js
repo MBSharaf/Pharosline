@@ -83,7 +83,7 @@ export const SERVICES = [
     ],
   },
   {
-    id: 'erp', label: 'ERP systems', labelAr: 'أنظمة ERP', planLabel: 'ERP systems',
+    id: 'erp', label: 'Custom systems & ERP', labelAr: 'أنظمة مخصصة وERP', planLabel: 'ERP systems',
     note: 'The final scope, modules and timeline are agreed with you in writing before work begins.',
     noteAr: 'نعتمد معك نطاق العمل والوحدات والجدول الزمني بشكل نهائي قبل بدء التنفيذ.',
     costs: ['Hosting the system on a server, paid monthly'],
